@@ -326,7 +326,7 @@ impl ZaflunRelay {
             }
             reqwest::StatusCode::NOT_FOUND => {
                 error!(
-                    "Relay not found ({}). Check the relay id in statsUrl.",
+                    "Relay not found ({}). Check the relay id in statsUrl, or the relay has not been active yet.",
                     self.log_url()
                 );
                 return None;
