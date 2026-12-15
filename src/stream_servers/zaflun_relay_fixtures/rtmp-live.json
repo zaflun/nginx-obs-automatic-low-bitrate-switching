@@ -1,0 +1,46 @@
+{
+  "input": {
+    "audio_bitrate": 160000,
+    "audio_channels": 2,
+    "audio_codec": "mp4a",
+    "audio_packets": 28125,
+    "audio_sample_rate": 48000,
+    "bitrate_avg_5s_bps": 6000000,
+    "bitrate_avg_60s_bps": 5800000,
+    "bitrate_bps": 6000000,
+    "bytes_received": 450000000,
+    "bytes_sent": 0,
+    "dropped_frames": null,
+    "framerate": 30.0,
+    "height": 1080,
+    "metadata_packets": 1,
+    "packet_loss_percent": null,
+    "packets_lost": null,
+    "protocol": "rtmp",
+    "reconnects": 1,
+    "rtt_max_ms": null,
+    "rtt_min_ms": null,
+    "rtt_ms": null,
+    "uptime_secs": 600,
+    "video_bitrate": 5840000,
+    "video_codec": "hvc1",
+    "video_packets": 18000,
+    "width": 1920
+  },
+  "measured_at": "2026-12-15T12:00:00.000Z",
+  "outputs": [
+    {
+      "bitrate_bps": 6000000,
+      "bytes_sent": 440000000,
+      "frames_dropped": 0,
+      "players": 1,
+      "players_per_pull_key": {
+        "pull-obs": 1
+      },
+      "protocol": "rtmp"
+    }
+  ],
+  "publisher_connected_since": "2026-12-15T11:50:00.000Z",
+  "relay_uuid": "0b6f2c1e-6a7d-4f3b-9c55-2d8e7a1f4c90",
+  "state": "live"
+}

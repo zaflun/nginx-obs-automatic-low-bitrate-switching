@@ -800,6 +800,21 @@ NOALBS keeps a connection open to go-irl and uses the stats of the incoming SRT 
 
 - `statsUrl`: URL to OpenRTMP stats page
 
+### Using a zaflun cloud ingest relay
+
+```JSON
+  "streamServer": {
+    "type": "ZaflunRelay",
+    "statsUrl": "https://hostname/v1/metrics/0b6f2c1e-6a7d-4f3b-9c55-2d8e7a1f4c90",
+    "readKey": "ing_read_0123456789abcdef0123456789abcdef"
+  },
+```
+
+- `statsUrl`: the relay's metrics URL, `https://<metrics host>/v1/metrics/<relay uuid>`
+- `readKey`: a read key of this relay. It is sent as `Authorization: Bearer <readKey>`, never in the URL; leave it out only if your server allows reading without a key. A `401`/`403` is logged as "Check readKey".
+
+The relay reports bitrate and, for SRT, SRTLA and RIST, RTT. RTMP has no RTT unless the publisher answers pings, so only the bitrate triggers apply there. For bonded SRTLA links the RTT is the bitrate-weighted average over all links. A relay without a publisher, or a paused relay, switches to the offline scene; a connected publisher that sent nothing in the last second keeps the current scene. `!sourceinfo` shows protocol, bitrate, RTT, codecs, resolution, frame rate, loss and buffer, and the RTT and bitrate share of each bonded link.
+
 </details>
 
 ## Depends on

@@ -126,6 +126,18 @@
         },
         "dependsOn": null,
         "enabled": true
+      },
+      {
+        "streamServer": {
+          "type": "ZaflunRelay",
+          "statsUrl": "https://hostname/v1/metrics/XXXXXXXX(RELAY UUID)XXXXXXXX",
+          "readKey": "ing_read_XXXXXXXXXX(READ KEY)XXXXXXXXXX"
+        },
+        "name": "zaflun relay",
+        "priority": 0,
+        "overrideScenes": null,
+        "dependsOn": null,
+        "enabled": true
       }
     ]
   },

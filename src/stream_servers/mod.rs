@@ -19,6 +19,7 @@ pub mod rist;
 pub mod sls;
 pub mod websocket;
 pub mod xiu;
+pub mod zaflun_relay;
 
 pub use belabox::Belabox;
 pub use goirl::GoIrl;
@@ -34,6 +35,7 @@ pub use rist::Rist;
 pub use sls::SrtLiveServer;
 pub use websocket::WebSocketStats;
 pub use xiu::Xiu;
+pub use zaflun_relay::ZaflunRelay;
 
 #[async_trait]
 #[typetag::serde(tag = "type")]

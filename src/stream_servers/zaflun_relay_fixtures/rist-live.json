@@ -1,0 +1,32 @@
+{
+  "input": {
+    "bitrate_avg_1m_bps": 5650000,
+    "bitrate_bps": 5700000,
+    "jitter_ms": 6.5,
+    "packet_loss_percent": 0.25,
+    "packets_lost": 825,
+    "packets_received": 330000,
+    "packets_recovered": 800,
+    "protocol": "rist",
+    "rtt_max_ms": 120.0,
+    "rtt_min_ms": 40.0,
+    "rtt_ms": 62.0,
+    "uptime_seconds": 600
+  },
+  "measured_at": "2026-12-15T12:00:00.000Z",
+  "outputs": [
+    {
+      "bitrate_bps": 6000000,
+      "bytes_sent": 440000000,
+      "frames_dropped": 0,
+      "players": 1,
+      "players_per_pull_key": {
+        "pull-obs": 1
+      },
+      "protocol": "rtmp"
+    }
+  ],
+  "publisher_connected_since": "2026-12-15T11:50:00.000Z",
+  "relay_uuid": "0b6f2c1e-6a7d-4f3b-9c55-2d8e7a1f4c90",
+  "state": "live"
+}
