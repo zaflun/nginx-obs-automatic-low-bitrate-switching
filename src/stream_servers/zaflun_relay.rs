@@ -58,13 +58,37 @@ pub struct Input {
     pub links: Vec<Link>,
 }
 
-/// One bonded link of an SRTLA input.
+/// One bonded link of an SRTLA input. The relay never sends a link's
+/// address: a running number and the network provider name it.
 #[derive(Deserialize, Debug, Default)]
 pub struct Link {
+    /// Running number within the group, from 1
+    #[serde(default)]
+    pub link: Option<u32>,
+    /// Network provider from the relay's ASN lookup
+    #[serde(default)]
+    pub provider: Option<String>,
+    /// `active`, `stale` or `disconnected`
+    #[serde(default)]
+    pub state: Option<String>,
+    /// `null` from ingest: a receiver cannot measure a link's RTT
     #[serde(default)]
     pub rtt_ms: Option<f64>,
     #[serde(default)]
     pub bitrate_bps: Option<u64>,
+    /// Share of the group's bitrate over 5 s, percent
+    #[serde(default)]
+    pub bitrate_share_percent: Option<f64>,
+    /// One-way delay above the group's fastest link, ms
+    #[serde(default)]
+    pub delay_ms: Option<f64>,
+}
+
+impl Link {
+    /// A link that still carries the stream (not `disconnected`)
+    pub fn is_connected(&self) -> bool {
+        self.state.as_deref() != Some("disconnected")
+    }
 }
 
 impl Input {
@@ -85,6 +109,7 @@ impl Input {
         let (weighted_sum, bitrate_sum) = self
             .links
             .iter()
+            .filter(|link| link.is_connected())
             .filter_map(|link| match (link.rtt_ms, link.bitrate_bps) {
                 (Some(rtt), Some(bitrate)) if bitrate > 0 && rtt.is_finite() && rtt >= 0.0 => {
                     Some((rtt, bitrate))
@@ -173,6 +198,7 @@ impl Input {
             .links
             .iter()
             .enumerate()
+            .filter(|(_, link)| link.is_connected())
             .map(|(i, link)| self.link_message(i + 1, link))
             .collect();
         if !links.is_empty() {
@@ -182,16 +208,30 @@ impl Input {
         parts.join(" | ")
     }
 
-    fn link_message(&self, number: usize, link: &Link) -> String {
-        let total: u64 = self.links.iter().filter_map(|l| l.bitrate_bps).sum();
+    fn link_message(&self, position: usize, link: &Link) -> String {
+        let total: u64 = self
+            .links
+            .iter()
+            .filter(|l| l.is_connected())
+            .filter_map(|l| l.bitrate_bps)
+            .sum();
+        let number = link.link.map_or(position, |n| n as usize);
         let mut message = format!("#{}", number);
+        if let Some(provider) = &link.provider {
+            message.push_str(&format!(" {}", provider));
+        }
         if let Some(rtt) = link.rtt_ms {
             message.push_str(&format!(" {} ms", rtt.round()));
         }
-        if let Some(bitrate) = link.bitrate_bps
+        if let Some(share) = link.bitrate_share_percent {
+            message.push_str(&format!(" {}%", share.round()));
+        } else if let Some(bitrate) = link.bitrate_bps
             && total > 0
         {
             message.push_str(&format!(" {}%", (bitrate * 100 + total / 2) / total));
+        }
+        if let Some(delay) = link.delay_ms.filter(|d| *d >= 1.0) {
+            message.push_str(&format!(" +{} ms", delay.round()));
         }
         message
     }
@@ -405,6 +445,7 @@ mod tests {
     const RTMP_LIVE: &str = include_str!("zaflun_relay_fixtures/rtmp-live.json");
     const RTMP_ZERO: &str = include_str!("zaflun_relay_fixtures/rtmp-live-zero-bitrate.json");
     const SRT_LIVE: &str = include_str!("zaflun_relay_fixtures/srt-live.json");
+    const SRTLA_LIVE: &str = include_str!("zaflun_relay_fixtures/srtla-live.json");
     const RIST_LIVE: &str = include_str!("zaflun_relay_fixtures/rist-live.json");
 
     fn parse(s: &str) -> RelayMetrics {
@@ -489,6 +530,25 @@ mod tests {
         assert_eq!(decide(Some(&m), &t), SwitchType::Low);
         t.rtt_offline = Some(48);
         assert_eq!(decide(Some(&m), &t), SwitchType::Offline);
+    }
+
+    #[test]
+    fn srtla_live() {
+        let m = parse(SRTLA_LIVE);
+        let input = m.live_input().unwrap();
+        assert_eq!(input.protocol, "srtla");
+        assert_eq!(input.kbps(), Some(6000));
+        // The group's RTT; links have none (the receiver cannot measure it).
+        assert_eq!(input.rtt(), Some(48.5));
+        assert_eq!(input.links.len(), 3);
+        assert!(input.links.iter().all(|l| l.rtt_ms.is_none()));
+        assert_eq!(decide(Some(&m), &triggers()), SwitchType::Normal);
+        // A disconnected link is not listed.
+        assert_eq!(
+            input.source_info(),
+            "SRTLA 6000 Kbps, 49 ms | H.264 | AAC | 0.04% loss | 1480 ms buffer | \
+             2 links: #1 Telekom Deutschland GmbH 65%, #2 Vodafone GmbH 30% +39 ms"
+        );
     }
 
     #[test]
