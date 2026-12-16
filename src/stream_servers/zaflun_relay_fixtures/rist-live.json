@@ -20,6 +20,10 @@
       "bytes_sent": 440000000,
       "container": null,
       "frames_dropped": 0,
+      "latency_ms": null,
+      "packets_dropped": null,
+      "packets_lost": null,
+      "packets_retransmitted": null,
       "players": 1,
       "players_per_pull_key": {
         "pull-obs": 1
@@ -27,6 +31,7 @@
       "protocol": "rtmp",
       "remux_errors": null,
       "requests": null,
+      "rtt_ms": null,
       "segment_duration_ms": null,
       "segment_target_ms": null,
       "tracks": null

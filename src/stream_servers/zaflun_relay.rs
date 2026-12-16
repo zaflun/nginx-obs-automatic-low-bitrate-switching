@@ -24,7 +24,8 @@ pub struct Input {
     /// Ingest bitrate over the last second (RTMP, RIST)
     #[serde(default)]
     pub bitrate_bps: Option<u64>,
-    /// Ingest bitrate reported by SRT
+    /// SRT link capacity estimate; only a fallback for the bitrate when a
+    /// relay does not send `bitrate_bps`
     #[serde(default)]
     pub bandwidth_bps: Option<u64>,
     /// `null` over RTMP when the publisher does not answer pings
@@ -472,13 +473,15 @@ mod tests {
     fn srt_live() {
         let m = parse(SRT_LIVE);
         let input = m.live_input().unwrap();
-        assert_eq!(input.kbps(), Some(5900));
+        // The relay measures the ingest bitrate itself; `bandwidth_bps` is
+        // SRT's link capacity estimate and does not count as the bitrate.
+        assert_eq!(input.kbps(), Some(6000));
         assert_eq!(input.rtt(), Some(48.5));
         assert_eq!(decide(Some(&m), &triggers()), SwitchType::Normal);
-        assert_eq!(input.bitrate_message(), "5900 Kbps, 49 ms");
+        assert_eq!(input.bitrate_message(), "6000 Kbps, 49 ms");
         assert_eq!(
             input.source_info(),
-            "SRT 5900 Kbps, 49 ms | 0.04% loss | 12 pkts buffer"
+            "SRT 6000 Kbps, 49 ms | H.264 | AAC | 0.04% loss | 1480 ms buffer"
         );
 
         let mut t = triggers();
@@ -571,7 +574,7 @@ mod tests {
         assert_eq!(relay.switch(&triggers()).await, SwitchType::Normal);
         assert_eq!(
             relay.bitrate().await.message.as_deref(),
-            Some("5900 Kbps, 49 ms")
+            Some("6000 Kbps, 49 ms")
         );
         let (auth, query) = seen.recv().await.unwrap();
         assert_eq!(
