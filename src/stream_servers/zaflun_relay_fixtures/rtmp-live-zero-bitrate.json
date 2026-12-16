@@ -32,12 +32,18 @@
     {
       "bitrate_bps": 0,
       "bytes_sent": 440000000,
+      "container": null,
       "frames_dropped": 0,
       "players": 1,
       "players_per_pull_key": {
         "pull-obs": 1
       },
-      "protocol": "rtmp"
+      "protocol": "rtmp",
+      "remux_errors": null,
+      "requests": null,
+      "segment_duration_ms": null,
+      "segment_target_ms": null,
+      "tracks": null
     }
   ],
   "publisher_connected_since": "2026-12-15T11:50:00.000Z",
